@@ -241,3 +241,92 @@ export class Uplink extends Component<any, UplinkState> {
                     <Stack.Item grow={1}>
                       <Tabs fluid>
                         {primary_objectives && (
+                          <Tabs.Tab
+                            style={{
+                              overflow: 'hidden',
+                              whiteSpace: 'nowrap',
+                              textOverflow: 'ellipsis',
+                            }}
+                            icon="star"
+                            selected={currentTab === 0}
+                            onClick={() => this.setState({ currentTab: 0 })}
+                          >
+                            Primary Objectives
+                          </Tabs.Tab>
+                        )}
+                        <Tabs.Tab
+                          style={{
+                            overflow: 'hidden',
+                            whiteSpace: 'nowrap',
+                            textOverflow: 'ellipsis',
+                          }}
+                          icon="store"
+                          selected={currentTab === 2}
+                          onClick={() => this.setState({ currentTab: 2 })}
+                        >
+                          Market
+                        </Tabs.Tab>
+                      </Tabs>
+                    </Stack.Item>
+                  )}
+
+                  {!!lockable && (
+                    <Stack.Item>
+                      <Button
+                        lineHeight={2.5}
+                        textAlign="center"
+                        icon="lock"
+                        color="transparent"
+                        px={2}
+                        onClick={() => act('lock')}
+                      >
+                        Lock
+                      </Button>
+                    </Stack.Item>
+                  )}
+                </Stack>
+              </Section>
+            </Stack.Item>
+            <Stack.Item grow>
+              {(currentTab === 0 && primary_objectives && (
+                <PrimaryObjectiveMenu
+                  primary_objectives={primary_objectives}
+                  can_renegotiate={can_renegotiate}
+                />
+              )) || (
+                <>
+                  <GenericUplink
+                    currency={`${telecrystals} TC`}
+                    categories={allCategories}
+                    items={items}
+                    handleBuy={(item: ItemExtraData) => {
+                      if (!item.extraData?.ref) {
+                        act('buy', { path: item.id });
+                      } else {
+                        act('buy', { ref: item.extraData.ref });
+                      }
+                    }}
+                  />
+                  {(shop_locked && !data.debug && (
+                    <Dimmer>
+                      <Box
+                        color="red"
+                        fontFamily={'Bahnschrift'}
+                        fontSize={3}
+                        align={'top'}
+                        as="span"
+                      >
+                        SHOP LOCKED
+                      </Box>
+                    </Dimmer>
+                  )) ||
+                    null}
+                </>
+              )}
+            </Stack.Item>
+          </Stack>
+        </Window.Content>
+      </Window>
+    );
+  }
+}
