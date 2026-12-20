@@ -38,7 +38,9 @@
 		per_category -= item_category
 		var/datum/uplink_item/uplink_item = new taken_item.type()
 		var/base_cost = initial(uplink_item.cost)
-		var/list/price_range = uplink_item.get_price_randomization_range()
+		var/list/price_range
+		if(category == /datum/uplink_category/discounts)
+			price_range = uplink_item.get_price_randomization_range()
 		if(price_range)
 			uplink_item.cost = max(round(base_cost * rand(price_range[1], price_range[2]) / 100), 1)
 
