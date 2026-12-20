@@ -48,6 +48,9 @@
 	return max(round(randomized_cost * (1 - discount)), 1)
 
 /datum/uplink_handler/proc/add_randomized_traitor_inventory()
+	if(uplink_flag != UPLINK_TRAITORS)
+		return
+
 	var/list/randomized_types = list()
 	for(var/datum/uplink_item/existing_item as anything in extra_purchasable)
 		if(existing_item.randomized_price)
