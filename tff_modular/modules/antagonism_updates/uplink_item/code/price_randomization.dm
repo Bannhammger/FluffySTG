@@ -7,6 +7,8 @@
 	/// Optional item-specific overrides for the category's randomized price range.
 	var/price_randomization_min = null
 	var/price_randomization_max = null
+	/// Marks per-uplink item copies whose randomized price replaces the shared catalog entry.
+	var/randomized_price = FALSE
 
 /datum/uplink_item/proc/get_price_randomization_range()
 	var/minimum = price_randomization_min
@@ -23,6 +25,12 @@
 		return
 	return list(minimum, maximum)
 
+/datum/uplink_item/proc/get_randomized_price()
+	var/list/price_range = get_price_randomization_range()
+	if(!price_range)
+		return cost
+	return max(round(initial(cost) * rand(price_range[1], price_range[2]) / 100), 1)
+
 /datum/uplink_item/proc/get_discount_sale_cost(datum/uplink_category/sale_category, discount)
 	var/base_cost = initial(cost)
 	if(sale_category != /datum/uplink_category/discounts)
@@ -38,3 +46,26 @@
 	if(randomized_cost < base_cost)
 		return randomized_cost
 	return max(round(randomized_cost * (1 - discount)), 1)
+
+/datum/uplink_handler/proc/add_randomized_traitor_inventory()
+	var/list/randomized_types = list()
+	for(var/datum/uplink_item/existing_item as anything in extra_purchasable)
+		if(existing_item.randomized_price)
+			randomized_types += existing_item.type
+
+	for(var/datum/uplink_item/base_item as anything in SStraitor.uplink_items)
+		if(!base_item.item || base_item.cost <= 0 || base_item.cost_override_string || !(base_item.purchasable_from & uplink_flag))
+			continue
+		if(base_item.type in randomized_types)
+			continue
+		if(length(base_item.restricted_roles) && !(assigned_role in base_item.restricted_roles))
+			continue
+		if(length(base_item.restricted_species) && !(assigned_species in base_item.restricted_species))
+			continue
+
+		var/datum/uplink_item/randomized_item = new base_item.type()
+		randomized_item.cost = base_item.get_randomized_price()
+		randomized_item.stock_key = base_item.stock_key
+		randomized_item.randomized_price = TRUE
+		extra_purchasable += randomized_item
+		randomized_types += randomized_item.type

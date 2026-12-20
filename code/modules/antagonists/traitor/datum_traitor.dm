@@ -67,6 +67,8 @@
 		uplink_handler.can_replace_objectives = CALLBACK(src, PROC_REF(can_change_objectives))
 		uplink_handler.replace_objectives = CALLBACK(src, PROC_REF(submit_player_objective))
 
+		uplink_handler.add_randomized_traitor_inventory()
+
 		var/list/uplink_items = list()
 		for(var/datum/uplink_item/item as anything in SStraitor.uplink_items)
 			if(item.item && !item.cant_discount && (item.purchasable_from & uplink_handler.uplink_flag) && item.cost >= TRAITOR_DISCOUNT_MIN_PRICE)
@@ -138,7 +140,7 @@
 /**
  * ## forge_ending_objective
  *
- * Forges the endgame objective and adds it to this datum's objective list.
+ * Forges the endgame objective and adds it to the antagonist's objectives.
  */
 /datum/antagonist/traitor/proc/forge_ending_objective()
 	if(is_hijacker)
@@ -260,7 +262,7 @@
 		purchases += purchase_log.generate_render(FALSE)
 
 	var/objectives_text = ""
-	if(objectives.len) //If the traitor had no objectives, don't need to process this.
+	if(objectives.len) //If this traitor had no objectives, we don't need to process this.
 		var/count = 1
 		for(var/datum/objective/objective in objectives)
 			if(!objective.check_completion())
@@ -268,7 +270,7 @@
 			objectives_text += "<br><B>Objective #[count]</B>: [objective.explanation_text] [objective.get_roundend_success_suffix()]"
 			count++
 
-	result += "<br>[owner.name] <B>[traitor_flavor["roundend_report"]]</B>"
+	result += "<br>[owner.name] <B>[traitor_flavor[\"roundend_report\"]]</B>"
 
 	if(uplink_owned)
 		var/uplink_text = "(used [used_telecrystals] TC) [purchases]"
@@ -308,15 +310,6 @@
 	if(contractor_support_unit)
 		sent_data += "<b>[contractor_support_unit.owner.key]</b> played <b>[contractor_support_unit.owner.current.name]</b>, their contractor support unit.<br>"
 	return sent_data
-
-/datum/antagonist/traitor/roundend_report_footer()
-	var/phrases = jointext(SStraitor.syndicate_code_phrase, ", ")
-	var/responses = jointext(SStraitor.syndicate_code_response, ", ")
-
-	var/message = "<br><b>The code phrases were:</b> <span class='bluetext'>[phrases]</span><br>\
-					<b>The code responses were:</b> [span_redtext("[responses]")]<br>"
-
-	return message
 
 /datum/outfit/traitor
 	name = "Traitor (Preview only)"
