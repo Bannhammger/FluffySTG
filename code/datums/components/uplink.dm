@@ -3,7 +3,7 @@
 /**
  * Uplinks
  *
- * All /obj/item(s) have a hidden_uplink var. By default it's null. Give it one with 'new(src') (it must be in its contents). Then add 'uses.'
+ * All /obj/item(s) have a hidden_uplink var. By default it's null. Give the item one with 'new(src') (it must be in its contents). Then add 'uses.'
  * Use whatever conditionals you want to check that the user has an uplink, and then call interact() on their uplink.
  * You might also want the uplink menu to open if active. Check if the uplink is 'active' and then interact() with it.
 **/
@@ -109,7 +109,7 @@
 	var/amt = telecrystals.amount
 	uplink_handler.add_telecrystals(amt)
 	telecrystals.use(amt)
-	log_uplink("[key_name(user)] loaded [amt] TC into [parent]'s uplink")
+	log_uplink("[key_name(user)] loaded [amt] telecrystals into [parent]'s uplink")
 
 /datum/component/uplink/proc/OnAttackBy(datum/source, obj/item/item, mob/user)
 	SIGNAL_HANDLER
@@ -156,7 +156,7 @@
 	if(!ui)
 		ui = new(user, src, "Uplink", name)
 		// This UI is only ever opened by one person,
-		// and is never updated outside of user input.
+		// and never is updated outside of user input.
 		ui.set_autoupdate(FALSE)
 		ui.open()
 
@@ -333,7 +333,7 @@
 	var/frequency = arguments[1]
 	if(frequency != unlock_code)
 		if(frequency == failsafe_code)
-			failsafe(master)
+			failsafe(master.loc)
 		return
 	locked = FALSE
 	if(ismob(master.loc))
@@ -403,7 +403,7 @@
 
 	// duplicate checking, re-run the proc if we get a dupe to prevent the failsafe explodey code being the same as the unlock code.
 	if(islist(returnable_code))
-		if(english_list(returnable_code) == english_list(unlock_code)) // we pass english_list to the user anyways, so we can just compare the english_list of the two lists.
+		if(english_list(returnable_code) == english_list(unlock_code)) // we pass english_list to the user anyways and for later processing, so we can just compare the english_list of the two lists.
 			return generate_code()
 
 	else if(unlock_code == returnable_code)
