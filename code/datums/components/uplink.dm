@@ -201,7 +201,7 @@
 			"restricted_roles" = item.restricted_roles,
 			"restricted_species" = item.restricted_species,
 			"population_minimum" = item.population_minimum,
-			"randomized_price" = item.randomized_price,
+			"randomized_price" = item.randomized_price, //TFF ADDITION: randomized prices
 			"ref" = REF(item),
 		))
 
