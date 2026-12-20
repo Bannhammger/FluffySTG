@@ -56,6 +56,8 @@
 	for(var/datum/uplink_item/base_item as anything in SStraitor.uplink_items)
 		if(!base_item.item || base_item.cost <= 0 || base_item.cost_override_string || !(base_item.purchasable_from & uplink_flag))
 			continue
+		if(!base_item.get_price_randomization_range())
+			continue
 		if(base_item.type in randomized_types)
 			continue
 		if(length(base_item.restricted_roles) && !(assigned_role in base_item.restricted_roles))
