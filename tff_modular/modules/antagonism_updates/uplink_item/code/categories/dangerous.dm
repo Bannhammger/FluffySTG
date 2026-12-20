@@ -8,6 +8,34 @@
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
 
 
+/datum/uplink_item/weapon_kits/low_cost/shotgun
+	purchasable_from = NONE
+
+/datum/uplink_item/weapon_kits/medium_cost/cqc
+	population_minimum = 40
+
+/datum/uplink_item/weapon_kits/medium_cost/sword_and_board
+	cost = /datum/uplink_item/low_cost/weaponry::cost+3
+
+/datum/uplink_item/dangerous/wylom
+	cost = /datum/uplink_item/low_medium_cost/weaponry::cost
+
+/datum/uplink_item/dangerous/sol_rifle
+	cost = /datum/uplink_item/low_medium_cost/weaponry::cost
+
+/datum/uplink_item/dangerous/shitzu
+	cost = /datum/uplink_item/medium_cost/weaponry::cost
+
+/datum/uplink_item/dangerous/hook_shotgun
+	cost = /datum/uplink_item/medium_cost/weaponry::cost
+
+/datum/uplink_item/dangerous/lammergeier
+	name = "Lammergeier Enhanced Double-Barrel Shotgun"
+	desc = "An over-under double-barrel shotgun with twin barrel chargers for powerful paired shots."
+	item = /obj/item/gun/ballistic/shotgun/doublebarrel/super
+	cost = /datum/uplink_item/medium_cost/weaponry::cost
+	purchasable_from = UPLINK_TRAITORS | UPLINK_SERIOUS_OPS
+
 
 /datum/uplink_item/dangerous/smgc20r_traitor
 	name = "C-20r Submachine Gun"

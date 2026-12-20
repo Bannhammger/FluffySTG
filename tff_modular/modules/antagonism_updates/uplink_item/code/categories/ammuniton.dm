@@ -72,6 +72,14 @@
 	cost = 1
 	item = /obj/item/ammo_box/magazine/m12g/empty
 
+/datum/uplink_item/ammo/milspec_buck
+	cost = /datum/uplink_item/medium_cost/ammunition::cost+1
+	limited_stock = 3
+
+/datum/uplink_item/ammo/milspec_slugs
+	cost = /datum/uplink_item/medium_cost/ammunition::cost+1
+	limited_stock = 3
+
 
 /datum/uplink_item/ammo/pistolap
 	name = "9mm Armour Piercing Magazine"
