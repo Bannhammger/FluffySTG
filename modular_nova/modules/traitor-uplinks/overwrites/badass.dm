@@ -11,7 +11,8 @@
 
 // MEDIUM COST
 /datum/uplink_item/badass/syndiecash
-	cost = /datum/uplink_item/low_cost::cost
+	cost = /datum/uplink_item/medium_cost::cost
+//	cost = 3
 
 
 // HIGH COST

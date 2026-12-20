@@ -14,7 +14,8 @@
 //	cost = 5
 
 /datum/uplink_item/explosives/emp
-	cost = 1
+	cost = /datum/uplink_item/low_cost/explosive::cost //big step up from TG's pricing, but vastly more potent here
+//	cost = 2
 
 /datum/uplink_item/explosives/detomatix
 	purchasable_from = NONE

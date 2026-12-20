@@ -105,3 +105,13 @@
 	purchasable_from = ~(UPLINK_ALL_SYNDIE_OPS | UPLINK_SPY) //nukies get their own version
 	uplink_item_flags = SYNDIE_TRIPS_CONTRABAND
 	cost = 1
+
+/datum/uplink_item/ammo/milspec_buck
+	cost = /datum/uplink_item/high_cost/ammunition::cost
+	limited_stock = 3
+	stock_key = "milspec_shotgun_ammo"
+
+/datum/uplink_item/ammo/milspec_slugs
+	cost = /datum/uplink_item/high_cost/ammunition::cost
+	limited_stock = 3
+	stock_key = "milspec_shotgun_ammo"

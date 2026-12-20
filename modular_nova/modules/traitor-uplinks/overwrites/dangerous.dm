@@ -37,31 +37,6 @@
 	cost = /datum/uplink_item/medium_cost/weaponry::cost
 //	cost = 18
 
-/datum/uplink_item/dangerous/aps_traitor
-	cost = /datum/uplink_item/low_cost/weaponry::cost
-
-/datum/uplink_item/dangerous/shotgun_traitor
-	item = /obj/item/gun/ballistic/shotgun/bulldog/standard_buckshot
-	population_minimum = 40
-
-/datum/uplink_item/dangerous/eshield
-	cost = /datum/uplink_item/medium_cost::cost
-
-/datum/uplink_item/dangerous/katana
-	cost = /datum/uplink_item/medium_cost::cost
-
-/datum/uplink_item/dangerous/wylom
-	cost = /datum/uplink_item/low_medium_cost/weaponry::cost
-
-/datum/uplink_item/dangerous/sol_rifle
-	cost = /datum/uplink_item/low_medium_cost/weaponry::cost
-
-/datum/uplink_item/dangerous/shitzu
-	cost = /datum/uplink_item/medium_cost/weaponry::cost
-
-/datum/uplink_item/dangerous/hook_shotgun
-	cost = /datum/uplink_item/medium_cost/weaponry::cost
-
 
 // HIGH COST
 /datum/uplink_item/dangerous/doublesword
