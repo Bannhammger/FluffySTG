@@ -67,7 +67,7 @@
 		uplink_handler.can_replace_objectives = CALLBACK(src, PROC_REF(can_change_objectives))
 		uplink_handler.replace_objectives = CALLBACK(src, PROC_REF(submit_player_objective))
 
-		uplink_handler.add_randomized_traitor_inventory()
+		uplink_handler.add_randomized_traitor_inventory() //TFF ADDITION: randomized prices
 
 		var/list/uplink_items = list()
 		for(var/datum/uplink_item/item as anything in SStraitor.uplink_items)
