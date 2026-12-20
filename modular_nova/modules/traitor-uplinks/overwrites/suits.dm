@@ -12,6 +12,8 @@
 	cost = /datum/uplink_item/low_cost/modsuit::cost
 //	cost = 8
 
+/datum/uplink_item/suits/modsuit_civ
+	cost = 4
 
 // LOW COST
 /datum/uplink_item/suits/thermal

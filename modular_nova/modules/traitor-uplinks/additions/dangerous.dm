@@ -1,4 +1,11 @@
 // LOW COST
+/obj/item/ammo_box/magazine/m12g/ordinary_buckshot
+	ammo_type = /obj/item/ammo_casing/shotgun/buckshot
+
+/obj/item/gun/ballistic/shotgun/bulldog/standard_buckshot
+	spawn_magazine_type = /obj/item/ammo_box/magazine/m12g/ordinary_buckshot
+	secondary_magazine_type = /obj/item/ammo_box/magazine/m12g/ordinary_buckshot
+
 /datum/uplink_item/dangerous/foamsmg
 	name = "Donksoft Riot SMG Case"
 	desc = "A case containing an innocent-looking toy SMG designed to fire foam darts at higher than normal velocity. \
@@ -147,4 +154,11 @@
 	desc = "Range isn't an issue when you can bring your victim to you."
 	item = /obj/item/storage/toolbox/guncase/nova/opfor/hook_shotgun
 	cost = /datum/uplink_item/high_cost/weaponry::cost
+	purchasable_from = UPLINK_TRAITORS | UPLINK_SERIOUS_OPS
+
+/datum/uplink_item/dangerous/traitor_lammergeier
+	name = "Lammergeier Enhanced Double-Barrel Shotgun"
+	desc = "A resprited Archon over-under shotgun with an integrated barrel booster capable of firing both barrels at once."
+	item = /obj/item/gun/ballistic/shotgun/doublebarrel/super
+	cost = /datum/uplink_item/medium_cost/weaponry::cost
 	purchasable_from = UPLINK_TRAITORS | UPLINK_SERIOUS_OPS

@@ -27,6 +27,15 @@
 	cost = /datum/uplink_item/low_cost/ammunition::cost
 //	cost = 4
 
+/datum/uplink_item/ammo/milspec_buck
+	cost = /datum/uplink_item/high_cost/ammunition::cost
+	limited_stock = 3
+	stock_key = "milspec_shotgun_ammo"
+
+/datum/uplink_item/ammo/milspec_slugs
+	cost = /datum/uplink_item/high_cost/ammunition::cost
+	limited_stock = 3
+	stock_key = "milspec_shotgun_ammo"
 
 // MEDIUM COST
 

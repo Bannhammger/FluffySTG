@@ -17,12 +17,17 @@
 
 // MEDIUM COST
 /datum/uplink_item/stealthy_tools/telecomm_blackout
-	cost = /datum/uplink_item/medium_cost::cost
+	cost = 3
+	limited_stock = 2
 //	cost = 4
 
 /datum/uplink_item/stealthy_tools/blackout
-	cost = /datum/uplink_item/medium_cost::cost
+	cost = 3
+	limited_stock = 2
 //	cost = 6
+
+/datum/uplink_item/stealthy_tools/sleepy_neuroware
+	cost = 2
 
 
 // HIGH COST
