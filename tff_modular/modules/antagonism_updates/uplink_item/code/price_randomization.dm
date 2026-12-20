@@ -9,6 +9,8 @@
 	var/price_randomization_max = null
 	/// Marks per-uplink item copies whose randomized price replaces the shared catalog entry.
 	var/randomized_price = FALSE
+	/// Base price before randomization for per-uplink item copies.
+	var/randomized_price_base_cost = null
 
 /datum/uplink_item/proc/get_price_randomization_range()
 	var/minimum = price_randomization_min
@@ -29,10 +31,9 @@
 	var/list/price_range = get_price_randomization_range()
 	if(!price_range)
 		return cost
-	return max(round(initial(cost) * rand(price_range[1], price_range[2]) / 100), 1)
+	return max(round(cost * rand(price_range[1], price_range[2]) / 100), 1)
 
-/datum/uplink_item/proc/get_discount_sale_cost(datum/uplink_category/sale_category, discount)
-	var/base_cost = initial(cost)
+/datum/uplink_item/proc/get_discount_sale_cost(datum/uplink_category/sale_category, discount, base_cost)
 	if(sale_category != /datum/uplink_category/discounts)
 		return max(round(cost * (1 - discount)), 1)
 
@@ -40,7 +41,7 @@
 	if(!price_range)
 		return max(round(cost * (1 - discount)), 1)
 
-	var/randomized_cost = max(round(base_cost * rand(price_range[1], price_range[2]) / 100), 1)
+	var/randomized_cost = cost
 	if(randomized_cost > base_cost)
 		return base_cost
 	if(randomized_cost < base_cost)
@@ -49,9 +50,10 @@
 
 /datum/uplink_handler/proc/add_randomized_traitor_inventory()
 	if(uplink_flag != UPLINK_TRAITORS)
-		return
+		return list()
 
 	var/list/randomized_types = list()
+	var/list/randomized_inventory = list()
 	for(var/datum/uplink_item/existing_item as anything in extra_purchasable)
 		if(existing_item.randomized_price)
 			randomized_types += existing_item.type
@@ -69,8 +71,12 @@
 			continue
 
 		var/datum/uplink_item/randomized_item = new base_item.type()
+		randomized_item.randomized_price_base_cost = base_item.cost
 		randomized_item.cost = base_item.get_randomized_price()
 		randomized_item.stock_key = base_item.stock_key
 		randomized_item.randomized_price = TRUE
 		extra_purchasable += randomized_item
+		randomized_inventory += randomized_item
 		randomized_types += randomized_item.type
+
+	return randomized_inventory
