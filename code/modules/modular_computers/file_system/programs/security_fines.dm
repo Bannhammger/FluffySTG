@@ -8,6 +8,8 @@
 	size = 2
 	tgui_id = "NtosSecurityFines"
 	can_run_on_flags = PROGRAM_PDA
+	program_flags = PROGRAM_ON_NTNET_STORE | PROGRAM_REQUIRES_NTNET
+	download_access = list(ACCESS_SECURITY)
 
 	var/datum/record/crew/selected_target
 
