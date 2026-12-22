@@ -1,4 +1,0 @@
-author: "Bannhammger"
-delete-after: True
-changes:
-  - rscdel: "Removed R&D-manufacturable items from modular Cargo orders; advanced surgical tools now come in a departmental medical crate."
