@@ -22,3 +22,24 @@
 // Переопределение для пакета HC surplus AMR magazine: помечает как контрабанду.
 /datum/supply_pack/companies/mags_and_ammo/hc_surplus/amr_magazine
 	order_flags = parent_type::order_flags | ORDER_CONTRABAND
+
+/datum/supply_pack/companies/mags_and_ammo/nt/rubber
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/mags_and_ammo/nt/m38rubber
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/mags_and_ammo/vitezstvi/ammo_boxes/peacekeeper_lethal
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/mags_and_ammo/vitezstvi/ammo_boxes/auto10mm_lethal
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/mags_and_ammo/vitezstvi/speedloader/detective_lethal
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/mags_and_ammo/donk/foamforce_ammo/darts
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/mags_and_ammo/donk/foamforce_ammo/riot_darts
+	order_flags = ORDER_INVISIBLE
