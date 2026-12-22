@@ -1,3 +1,5 @@
+#include "tff_modular\modules\security_fines\security_fines_program.dm"
+
 /datum/crime/citation
 	var/datum/bank_account/issuer_account
 
@@ -35,3 +37,13 @@
 
 	var/list/access = id_card.GetAccess()
 	return ACCESS_SECURITY in access || ACCESS_COMMAND in access
+
+/obj/item/modular_computer/pda/install_default_programs()
+	. = ..()
+	if(!has_pda_programs || find_file_by_name("securityfines"))
+		return
+
+	var/datum/computer_file/program/security_fines/fines_app = new
+	if(!store_file(fines_app))
+		qdel(fines_app)
+		stack_trace("Unable to install the Security Fines PDA program.")
