@@ -34,16 +34,12 @@
 
 /// Pays off a fine and attempts to fix any weird values.
 /datum/crime/citation/proc/pay_fine(amount)
-	if(amount <= 0)
+	if(amount <= 0 || fine <= 0)
 		return FALSE
 
-	paid += amount
-	if(paid > fine)
-		paid = fine
-
-	fine -= amount
-	if(fine < 0)
-		fine = 0
+	var/amount_paid = min(amount, fine)
+	paid += amount_paid
+	fine -= amount_paid
 
 	return TRUE
 

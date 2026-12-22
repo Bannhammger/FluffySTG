@@ -6217,6 +6217,7 @@
 #include "code\modules\modular_computers\file_system\programs\robocontrol.dm"
 #include "code\modules\modular_computers\file_system\programs\robotact.dm"
 #include "code\modules\modular_computers\file_system\programs\secureye.dm"
+#include "code\modules\modular_computers\file_system\programs\security_fines.dm"
 #include "code\modules\modular_computers\file_system\programs\signalcommander.dm"
 #include "code\modules\modular_computers\file_system\programs\skill_tracker.dm"
 #include "code\modules\modular_computers\file_system\programs\sm_monitor.dm"
