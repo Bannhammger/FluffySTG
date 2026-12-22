@@ -464,6 +464,10 @@ const FunTab = (props) => {
               onClick={() => act('department_cooldown_override')}
             />
           </Stack.Item>
+        </Stack>
+      </Stack.Item>
+      <Stack.Item>
+        <Stack fill>
           <Stack.Item>
             <Button
               icon="coins"
