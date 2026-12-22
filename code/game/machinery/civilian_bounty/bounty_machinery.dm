@@ -166,13 +166,11 @@
 			else
 				id_account.reset_bounty(inserted_scan_id)
 
-			if(SSeconomy.bounty_cubes_enabled)
-				var/obj/item/bounty_cube/reward = new /obj/item/bounty_cube(drop_location())
-				reward.set_up(stack_item, inserted_scan_id)
+			var/obj/item/bounty_cube/reward = new /obj/item/bounty_cube(drop_location())
+			reward.set_up(stack_item, inserted_scan_id)
 	if(active_count >= 1)
-		status_report += "x[active_count] Bount[active_count > 1 ? "ies" : "y"] completed! "
-		if(SSeconomy.bounty_cubes_enabled)
-			status_report += "Please give your bounty cube[active_count > 1 ? "s" : ""] to cargo for your automated payout shortly. "
+		status_report += "x[active_count] Bount[active_count > 1 ? "ies" : "y"] completed! \
+			Please give your bounty cube[active_count > 1 ? "s" : ""] to cargo for your automated payout shortly. "
 
 	if(check_global)
 		update_global_bounty_list(round(CIV_BOUNTY_BASELINE + (SSeconomy.civ_bounty_tracker / 3)), FALSE)

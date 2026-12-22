@@ -51,6 +51,8 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 		return
 	if((action != "admin_log" || action != "show_admins") && !check_rights(R_ADMIN))
 		return
+	if(action == "cargo_price_modifier" || action == "bounty_cube_controls")
+		return handle_economy_secrets_action(action)
 	switch(action)
 		//Generic Buttons anyone can use.
 		if("admin_log")
@@ -501,51 +503,6 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 					return
 				if(!choice || choice == "Cancel")
 					return
-		if("cargo_price_modifier")
-			if(!is_debugger)
-				return
-			var/new_modifier = tgui_input_number(
-				usr,
-				"Enter a cargo price multiplier. 1 = normal prices, 0 = free, 2 = double prices.",
-				"Cargo Prices",
-				default = SSeconomy.pack_price_modifier,
-				max_value = 10,
-				min_value = 0,
-				round_value = FALSE
-			)
-			if(isnull(new_modifier))
-				return
-			SSeconomy.pack_price_modifier = new_modifier
-			var/datum/asset/json/cargo_catalogue/catalogue = load_asset_datum(/datum/asset/json/cargo_catalogue)
-			catalogue.needs_build = TRUE
-			message_admins("[key_name_admin(holder)] changed cargo prices to [new_modifier * 100]% of normal.")
-			log_admin("[key_name(holder)] changed cargo prices to [new_modifier * 100]% of normal.")
-		if("bounty_cube_controls")
-			if(!is_debugger)
-				return
-			var/choice = tgui_alert(
-				usr,
-				"Choose what to do with civilian bounty cubes.",
-				"Bounty Cubes",
-				list("Disable Cube Creation", "Enable Cube Creation", "Set Rewards to 0", "Restore Rewards", "Cancel")
-			)
-			switch(choice)
-				if("Disable Cube Creation")
-					SSeconomy.bounty_cubes_enabled = FALSE
-					message_admins("[key_name_admin(holder)] disabled bounty cube creation.")
-					log_admin("[key_name(holder)] disabled bounty cube creation.")
-				if("Enable Cube Creation")
-					SSeconomy.bounty_cubes_enabled = TRUE
-					message_admins("[key_name_admin(holder)] enabled bounty cube creation.")
-					log_admin("[key_name(holder)] enabled bounty cube creation.")
-				if("Set Rewards to 0")
-					SSeconomy.bounty_modifier = 0
-					message_admins("[key_name_admin(holder)] set bounty cube rewards to 0.")
-					log_admin("[key_name(holder)] set bounty cube rewards to 0.")
-				if("Restore Rewards")
-					SSeconomy.bounty_modifier = 1
-					message_admins("[key_name_admin(holder)] restored normal bounty rewards.")
-					log_admin("[key_name(holder)] restored normal bounty rewards.")
 		//buttons that are fun for exactly you and nobody else.
 		if("monkey")
 			if(!is_funmin)
