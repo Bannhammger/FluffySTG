@@ -464,6 +464,24 @@ const FunTab = (props) => {
               onClick={() => act('department_cooldown_override')}
             />
           </Stack.Item>
+          <Stack.Item>
+            <Button
+              icon="coins"
+              lineHeight={lineHeightNormal}
+              width={buttonWidthNormal}
+              content="Cargo Prices"
+              onClick={() => act('cargo_price_modifier')}
+            />
+          </Stack.Item>
+          <Stack.Item>
+            <Button
+              icon="cube"
+              lineHeight={lineHeightNormal}
+              width={buttonWidthNormal}
+              content="Bounty Cubes"
+              onClick={() => act('bounty_cube_controls')}
+            />
+          </Stack.Item>
         </Stack>
       </Stack.Item>
     </Stack>

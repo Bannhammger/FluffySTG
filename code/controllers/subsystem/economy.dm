@@ -48,6 +48,8 @@ SUBSYSTEM_DEF(economy)
 	var/bounty_modifier = 1
 	///The modifier multiplied to the value of cargo pack prices.
 	var/pack_price_modifier = 1
+	///Whether bounty cubes are allowed to be created after civilian or global bounties are completed.
+	var/bounty_cubes_enabled = TRUE
 	/**
 	 * A list of strings containing a basic transaction history of purchases on the station.
 	 * Added to any time when player accounts purchase something.
