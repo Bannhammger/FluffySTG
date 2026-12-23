@@ -19,6 +19,31 @@
 
 /datum/supply_pack/companies/medical/first_aid_kit/robo_repair_super
 
+// Advanced medical equipment is sold together through departmental orders instead.
+/datum/supply_pack/companies/medical/equipment/health_analyzer
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/medical/equipment/advanced_health_analyer
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/medical/equipment/penlite_defib_mount
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/medical/equipment/surgical_tools
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/medical/equipment/advanced_scalpel
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/medical/equipment/advanced_retractor
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/medical/equipment/advanced_cautery
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/medical/equipment/advanced_blood_filter
+	order_flags = ORDER_INVISIBLE
+
 /*
 /datum/supply_pack/companies/medical/first_aid_kit/first_responder
 

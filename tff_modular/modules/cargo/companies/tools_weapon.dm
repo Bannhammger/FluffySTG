@@ -9,3 +9,12 @@
 /datum/supply_pack/companies/tools_weapons/kahraman/fock
 	access_view = ACCESS_ENGINEERING
 	access = ACCESS_ENGINEERING
+
+/datum/supply_pack/companies/tools_weapons/kahraman/gps
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/tools_weapons/sol_fed/tele_shield
+	order_flags = ORDER_INVISIBLE
+
+/datum/supply_pack/companies/tools_weapons/vitezstvi/seclight
+	order_flags = ORDER_INVISIBLE
