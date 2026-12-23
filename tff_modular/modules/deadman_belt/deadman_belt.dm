@@ -5,6 +5,7 @@
 	worn_icon = 'icons/mob/clothing/suits/armor.dmi'
 	icon_state = "syndievest"
 	body_parts_covered = CHEST
+	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 7.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 0.97)
 	slot_flags = ITEM_SLOT_OCLOTHING
 	equip_delay_self = 4 SECONDS
 	equip_delay_other = 5 SECONDS
