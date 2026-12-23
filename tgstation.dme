@@ -10174,6 +10174,7 @@
 #include "tff_modular\master_files\modular_nova\modules\mapping\code\wardrobe.dm"
 #include "tff_modular\master_files\modular_nova\modules\teleport_counters\anchor_tether.dm"
 #include "tff_modular\modules\admin\disable_observing.dm"
+#include "tff_modular\modules\admin\secrets_economy_controls.dm"
 #include "tff_modular\modules\admin\verbs\notes_panel.dm"
 #include "tff_modular\modules\AFAD_return\code\AFAD.dm"
 #include "tff_modular\modules\AFAD_return\code\AFAD_shitspawn.dm"

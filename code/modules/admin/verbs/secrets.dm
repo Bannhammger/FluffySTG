@@ -51,6 +51,8 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 		return
 	if((action != "admin_log" || action != "show_admins") && !check_rights(R_ADMIN))
 		return
+	if(action == "cargo_price_modifier" || action == "bounty_cube_controls")
+		return handle_economy_secrets_action(action)
 	switch(action)
 		//Generic Buttons anyone can use.
 		if("admin_log")
