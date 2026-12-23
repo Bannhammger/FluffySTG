@@ -18,17 +18,15 @@ GLOBAL_VAR(call_NTIS_msg)
 
 /proc/check_dead_ntis(mob/living/whodead)
 	SIGNAL_HANDLER
-	var/datum/antagonist/ert/nt_police/A = whodead.mind.has_antag_datum(/datum/antagonist/ert/nt_police)
+	var/datum/antagonist/ert/nt_police/A = whodead.mind?.has_antag_datum(/datum/antagonist/ert/nt_police)
 
 	//Цикл определения мёртвые ли челики.
-	if(A)
-		var/datum/team/deadteam = A.get_team()
-		var/list/killed = deadteam.members
-		for(var/datum/mind/chell in killed)
-			if(chell.current.stat == DEAD)
-				continue
-			else
-				return FALSE
+	if(!A)
+		return
+	var/datum/team/deadteam = A.get_team()
+	for(var/datum/mind/member as anything in deadteam.members)
+		if(member.current && member.current.stat != DEAD)
+			return FALSE
 
 	GLOB.nt_police_responder_info[A.type_of_police][NT_POLICE_AMT] = 0 // СПИСАНЫ
 	GLOB.nt_police_responder_info[A.type_of_police][NT_POLICE_DECLARED] = FALSE
@@ -42,8 +40,8 @@ GLOBAL_VAR(call_NTIS_msg)
 
 /// "agents" "swat" "troopers"
 /proc/call_NTIS(called_team)
-	if(!called_team)
-		return
+	if(!(called_team in list("agents", "swat", "troopers")))
+		return FALSE
 	// Инициализация спавнящейся группы!
 	var/ghost_poll_msg = "The NTIS have requested a S.W.A.T. backup. Do you wish to become a S.W.A.T. member?"
 	var/amount_to_summon = 5
@@ -97,80 +95,75 @@ GLOBAL_VAR(call_NTIS_msg)
 			"Уничтожьте атакующие вас враждебных элементы на станции!",
 			"Избавьтесь от трупов дефектных сотрудников, захватив те на ЦК.",
 			"Проведите окончание смены вызовом челнока эвакуации. Верный экипаж должен быть доставлен в целостности и сохранности!")
-	if(!GLOB.nt_police_responder_info[summoned_type][NT_POLICE_DECLARED])
-		GLOB.nt_police_responder_info[summoned_type][NT_POLICE_DECLARED] = TRUE
+	var/list/response = GLOB.nt_police_responder_info[summoned_type]
+	var/list/spawnpoints = GLOB.emergencyresponseteamspawn
+	if(response[NT_POLICE_DECLARED] || !length(spawnpoints))
+		return FALSE
 
-		priority_announce(announcement_message, announcement_source, sound_nt, has_important_message = TRUE, color_override = "yellow")
-		var/list/candidates = SSpolling.poll_ghost_candidates(
-			ghost_poll_msg,
-			check_jobban = jobban_to_check,
-			alert_pic = /obj/item/nt_reporter,
-			role_name_text = summoned_type,
-		)
+	response[NT_POLICE_DECLARED] = TRUE
+	var/list/candidates = SSpolling.poll_ghost_candidates(
+		ghost_poll_msg,
+		check_jobban = jobban_to_check,
+		alert_pic = /obj/item/nt_reporter,
+		role_name_text = summoned_type,
+	)
+	var/list/experience = list()
+	for(var/mob/dead/observer/candidate in candidates)
+		if(candidate.client)
+			experience[candidate] = candidate.client.get_exp_living(TRUE)
+	if(!length(experience))
+		response[NT_POLICE_DECLARED] = FALSE
+		return FALSE
 
-		// БЛОК КОДА ДЛЯ ВЫБОРА ЛИДЕРА!!!
-		var/mob/dead/observer/earmarked_leader
-		var/leader_spawned = FALSE // Там нужно будет пропускать проверку дальше, иначе все будут лидерами!
+	candidates = experience.Copy()
+	sortTim(experience, cmp = GLOBAL_PROC_REF(cmp_numeric_dsc), associative = TRUE)
+	if(length(experience) > 2)
+		experience.Cut(3)
+	var/mob/dead/observer/earmarked_leader = pick(experience)
+	var/leader_spawned = FALSE
 
-		var/list/candidate_living_exps = list()
-		for(var/i in candidates)
-			var/mob/dead/observer/potential_leader = i
-			candidate_living_exps[potential_leader] = potential_leader.client?.get_exp_living(TRUE)
-		candidate_living_exps = sort_list(candidate_living_exps, cmp=/proc/cmp_numeric_dsc)
-		if(candidate_living_exps.len > 2) // Формируется лист из 3 топеров по времени. Я сделаю выбор из 2 людей.
-			candidate_living_exps = candidate_living_exps.Cut(3) // pick from the top ERT_EXPERIENCED_LEADER_CHOOSE_TOP contenders in playtime
-		earmarked_leader = pick(candidate_living_exps)
-		// БЛОК КОДА ДЛЯ ВЫБОРА ЛИДЕРА!!!
+	// СОЗДАДИМ КОМАНДУ!
+	var/datum/team/ert/agents_team = new ()
+	agents_team.name = summoned_type + " group"
+	agents_team.member_name = "member"
+	agents_team.show_roundend_report = TRUE
 
-		// СОЗДАДИМ КОМАНДУ!
-		var/datum/team/ert/agents_team = new ()
-		agents_team.name = summoned_type + " group"
-		agents_team.member_name = "member"
-		agents_team.show_roundend_report = TRUE
+	// ОБЖЕКТИВЫ!
+	for(var/explanation in missions)
+		var/datum/objective/missionobj = new ()
+		missionobj.team = agents_team
+		missionobj.completed = TRUE
+		missionobj.explanation_text = explanation
+		agents_team.objectives += missionobj
 
-		// ОБЖЕКТИВЫ!
-		for(var/explanation in missions)
-			var/datum/objective/missionobj = new ()
-			missionobj.team = agents_team
-			missionobj.completed = TRUE
-			missionobj.explanation_text = explanation
-			agents_team.objectives += missionobj
+	var/spawned = 0
+	while(spawned < amount_to_summon && length(candidates))
+		var/mob/dead/observer/chosen_candidate = pick_n_take(candidates)
+		if(!chosen_candidate?.client)
+			continue
+		var/mob/living/carbon/human/cop = new(spawnpoints[(spawned % length(spawnpoints)) + 1])
+		chosen_candidate.client.prefs.safe_transfer_prefs_to(cop, is_antag = TRUE)
+		cop.key = chosen_candidate.key
 
-		if(length(candidates))
-			var/agents_number = min(amount_to_summon, candidates.len)
-			GLOB.nt_police_responder_info[summoned_type][NT_POLICE_AMT] = agents_number
+		var/datum/antagonist/ert/nt_police/ert_antag
+		if(!leader_spawned && (chosen_candidate == earmarked_leader || spawned + 1 == amount_to_summon || !length(candidates)))
+			ert_antag = new leader_to_summon
+			leader_spawned = TRUE
+		else
+			ert_antag = new type_to_summon
+		cop.mind.add_antag_datum(ert_antag, agents_team)
+		cop.mind.set_assigned_role(SSjob.get_job_type(ert_antag.ert_job_path))
+		cop.grant_language(/datum/language/common, source = LANGUAGE_SPAWNER)
+		log_game("[key_name(cop)] has been selected as an [ert_antag.name]")
+		spawned++
 
-			var/list/spawnpoints = GLOB.emergencyresponseteamspawn
-			var/index = 0
-
-			while(agents_number && candidates.len)
-				var/spawn_loc = spawnpoints[index + 1]
-				index = (index + 1) % spawnpoints.len
-				var/mob/dead/observer/chosen_candidate = pick(candidates)
-				candidates -= chosen_candidate
-				if(!chosen_candidate.key)
-					continue
-
-				var/mob/living/carbon/human/cop = new(spawn_loc)
-				chosen_candidate.client.prefs.safe_transfer_prefs_to(cop, is_antag = TRUE)
-				cop.key = chosen_candidate.key
-
-				var/datum/antagonist/ert/nt_police/ert_antag = type_to_summon
-
-				// РЕАЛИЗАЦИЯ ЛИДЕРА!!!
-				if((chosen_candidate == earmarked_leader) || (agents_number == 1) && !leader_spawned)
-					ert_antag = new leader_to_summon
-					earmarked_leader = null
-					leader_spawned = TRUE
-				else
-					ert_antag = new type_to_summon
-				// ИЛИ СПАВН ЧУВАКОВ!!!
-
-				cop.mind.add_antag_datum(ert_antag, agents_team)
-				cop.mind.set_assigned_role(SSjob.get_job_type(ert_antag.ert_job_path))
-				cop.grant_language(/datum/language/common, source = LANGUAGE_SPAWNER)
-				log_game("[key_name(cop)] has been selected as an [ert_antag.name]")
-				agents_number--
+	response[NT_POLICE_AMT] = spawned
+	if(!spawned)
+		response[NT_POLICE_DECLARED] = FALSE
+		qdel(agents_team)
+		return FALSE
+	priority_announce(announcement_message, announcement_source, sound_nt, has_important_message = TRUE, color_override = "yellow")
+	return TRUE
 
 /datum/antagonist/ert/nt_police
 	name = "NTIS Unit"

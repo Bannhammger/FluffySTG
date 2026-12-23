@@ -363,6 +363,7 @@
 #include "tail_wag.dm"
 #include "teleporters.dm"
 #include "text.dm"
+#include "tff_regressions.dm"
 #include "tgui_create_message.dm"
 #include "tile_replacement.dm"
 #include "timer_sanity.dm"

@@ -105,7 +105,10 @@
 		CALLERS AND BEAMOUT TOOL
 */
 
-GLOBAL_LIST_EMPTY(nt_reporter_list)
+/datum/team/ert
+	/// Unique votes and dispatch status belong to the requesting squad.
+	var/list/backup_votes = list()
+	var/backup_requested = FALSE
 
 /obj/item/nt_reporter
 	name = "Nanotrasen reporter"
@@ -114,29 +117,46 @@ GLOBAL_LIST_EMPTY(nt_reporter_list)
 	icon_state = "reporter_off"
 	w_class = WEIGHT_CLASS_SMALL
 	var/requested_team = "agents" // "agents" "swat" "troopers"
-	var/activated = FALSE
-
-/obj/item/nt_reporter/New()
-	GLOB.nt_reporter_list += src
-	. = ..()
-
-/obj/item/nt_reporter/Destroy()
-	GLOB.nt_reporter_list -= src
-	. = ..()
 
 /obj/item/nt_reporter/proc/questions(mob/user)
 	return TRUE
 
 /obj/item/nt_reporter/attack_self(mob/user, modifiers)
 	. = ..()
-	if(!activated)
-		if(!questions(user))
-			return
-		for(var/obj/item/nt_reporter/A in GLOB.nt_reporter_list)
-			A.activated = TRUE
-			A.icon_state = "reporter_on"
-			GLOB.nt_reporter_list -= A
-		call_NTIS(requested_team)
+	var/datum/antagonist/ert/nt_police/officer = user.mind?.has_antag_datum(/datum/antagonist/ert/nt_police)
+	var/datum/team/ert/team = officer?.get_team()
+	if(!team || team.backup_requested)
+		return
+	if(requested_team == "swat" && !istype(officer, /datum/antagonist/ert/nt_police/agent))
+		return
+	if(requested_team == "troopers" && !istype(officer, /datum/antagonist/ert/nt_police/swat))
+		return
+	if(!questions(user) || QDELETED(team) || QDELETED(officer) || QDELETED(user) || team.backup_requested || user.mind != officer.owner || user.stat == DEAD)
+		return
+
+	var/list/votes = team.backup_votes[requested_team]
+	if(!votes)
+		votes = list()
+		team.backup_votes[requested_team] = votes
+	votes |= user.mind
+	var/living_members = 0
+	var/support = 0
+	for(var/datum/mind/member as anything in team.members)
+		if(!member.current || member.current.stat == DEAD)
+			continue
+		living_members++
+		if(member in votes)
+			support++
+	if(!support || support * 2 < living_members)
+		to_chat(user, span_notice("Backup votes: [support] of [living_members]."))
+		return
+	team.backup_requested = TRUE
+	if(!call_NTIS(requested_team))
+		team.backup_requested = FALSE
+		votes.Cut()
+		to_chat(user, span_warning("No backup dispatched. Vote again to retry."))
+		return
+	icon_state = "reporter_on"
 
 /obj/item/nt_reporter/swat_caller
 	name = "S.W.A.T. backup caller"

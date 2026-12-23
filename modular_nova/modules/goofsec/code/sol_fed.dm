@@ -856,11 +856,11 @@ GLOBAL_LIST_INIT(call911_do_and_do_not, list(
 				else
 					message_admins("[ADMIN_LOOKUPFLW(user)] has beamed out [living_user.pulling] alongside them.")
 				var/turf/pulling_turf = get_turf(living_user.pulling)
-				playsound(pulling_turf, 'sound/effects/magic/Repulse.ogg', 100, 1)
+				playsound(pulling_turf, 'sound/effects/magic/repulse.ogg', 100, 1)
 				do_sparks(10, TRUE, pulling_turf, spark_type = /datum/effect_system/basic/spark_spread/quantum)
 				qdel(living_user.pulling)
 			var/turf/user_turf = get_turf(living_user)
-			playsound(user_turf, 'sound/effects/magic/Repulse.ogg', 100, 1)
+			playsound(user_turf, 'sound/effects/magic/repulse.ogg', 100, 1)
 			do_sparks(10, TRUE, user_turf, spark_type = /datum/effect_system/basic/spark_spread/quantum)
 			qdel(user)
 	else

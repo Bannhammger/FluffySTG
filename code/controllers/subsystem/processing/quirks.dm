@@ -146,59 +146,34 @@ PROCESSING_SUBSYSTEM_DEF(quirks)
  */
 /datum/controller/subsystem/processing/quirks/proc/randomise_quirks(mob/living/user)
 	var/bonus_quirks = max((LAZYLEN(user.quirks) + rand(-RANDOM_QUIRK_BONUS, RANDOM_QUIRK_BONUS)), MINIMUM_RANDOM_QUIRKS)
-	var/added_quirk_count = 0 //How many we've added
-	var/list/quirks_to_add = list() //Quirks we're adding
-	var/good_count = 0
-	var/score //What point score we're at
-	///Cached list of possible quirks
+	var/list/quirks_to_add = list()
 	var/list/possible_quirks = quirks.Copy()
+	var/positive_limit = max_positive_quirks < 0 ? 6 : max_positive_quirks
+	var/good_count = 0
+	var/score = 0
+	var/mob/living/carbon/human/human = user
 
-	if(max_positive_quirks < 0)
-		max_positive_quirks = 6
-
-	//Create a random list of stuff to start with
-	while(bonus_quirks > added_quirk_count)
-		var/quirk = pick(possible_quirks) //quirk is a string
-		if(quirk in GLOB.quirk_blacklist) //prevent blacklisted
-			possible_quirks -= quirk
-			continue
-		if(quirk_points[quirk] > 0)
-			good_count++
-		score += quirk_points[quirk]
-		quirks_to_add += quirk
-		possible_quirks -= quirk
-		added_quirk_count++
-
-	//But lets make sure we're balanced
-	while(score > 0)
-		if(!length(possible_quirks))//Lets not get stuck
+	// Each draw consumes one candidate. After the initial draw, only improve the balance.
+	while(length(possible_quirks))
+		var/balancing = length(quirks_to_add) >= bonus_quirks
+		if(balancing && !score)
 			break
-		var/quirk = pick(quirks)
-		if(quirk in GLOB.quirk_blacklist) //prevent blacklisted
-			possible_quirks -= quirk
+		var/quirk_name = pick_n_take(possible_quirks)
+		var/value = quirk_points[quirk_name]
+		if(value > 0 && good_count >= positive_limit)
 			continue
-		if(!quirk_points[quirk] < 0)//negative only
-			possible_quirks -= quirk
+		if(balancing && abs(score + value) >= abs(score))
 			continue
-		good_count++
-		score += quirk_points[quirk]
-		quirks_to_add += quirk
-
-	//And have benefits too
-	if(max_positive_quirks > 0)
-		while(score < 0 && good_count <= max_positive_quirks)
-			if(!length(possible_quirks))//Lets not get stuck
-				break
-			var/quirk = pick(quirks)
-			if(quirk in GLOB.quirk_blacklist) //prevent blacklisted
-				possible_quirks -= quirk
-				continue
-			if(!(quirk_points[quirk] > 0)) //positive only
-				possible_quirks -= quirk
-				continue
+		var/datum/quirk/prototype = quirk_prototypes[quirks[quirk_name]]
+		if(ishuman(human) && !prototype.can_select_for_species(human.dna.species.type))
+			continue
+		quirks_to_add += quirk_name
+		score += value
+		if(value > 0)
 			good_count++
-			score += quirk_points[quirk]
-			quirks_to_add += quirk
+		for(var/list/group as anything in GLOB.quirk_string_blacklist)
+			if(quirk_name in group)
+				possible_quirks -= group
 
 	for(var/datum/quirk/quirk as anything in user.quirks)
 		if(quirk.name in quirks_to_add) //Don't delete ones we keep
@@ -206,8 +181,8 @@ PROCESSING_SUBSYSTEM_DEF(quirks)
 			continue
 		user.remove_quirk(quirk.type) //these quirks are objects
 
-	for(var/datum/quirk/quirk as anything in quirks_to_add)
-		user.add_quirk(quirks[quirk]) //these are typepaths converted from string
+	for(var/quirk_name in quirks_to_add)
+		user.add_quirk(quirks[quirk_name])
 
 /// Takes a list of quirk names and returns a new list of quirks that would
 /// be valid.
@@ -236,8 +211,8 @@ PROCESSING_SUBSYSTEM_DEF(quirks)
 			if (!(quirk in blacklist))
 				continue
 
-			for (var/other_quirk in blacklist)
-				if (other_quirk in new_quirks)
+			for (var/datum/quirk/other_quirk as anything in blacklist)
+				if (initial(other_quirk.name) in new_quirks)
 					blacklisted = TRUE
 					break
 

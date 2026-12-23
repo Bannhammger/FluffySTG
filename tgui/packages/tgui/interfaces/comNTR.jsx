@@ -200,7 +200,7 @@ const PageMessages = (props) => {
             color="red"
             onClick={() =>
               act('deleteMessage', {
-                message: messageIndex + 1,
+                message: String(Number(messageIndex) + 1),
               })
             }
           />

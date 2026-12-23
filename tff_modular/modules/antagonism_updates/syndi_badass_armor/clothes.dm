@@ -46,7 +46,7 @@
 
 /obj/item/clothing/under/syndicate/nova/maid/armored/proc/remove_block(datum/source, obj/item, force, newloc, no_move, invdrop, silent)
 	SIGNAL_HANDLER
-	if(is_worn)
+	if(item == src && is_worn)
 		UnregisterSignal(source, list(COMSIG_HUMAN_EQUIPPING_ITEM, COMSIG_MOB_UNEQUIPPED_ITEM))
 		is_worn = FALSE
 

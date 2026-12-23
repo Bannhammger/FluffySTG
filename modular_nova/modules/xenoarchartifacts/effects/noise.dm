@@ -20,7 +20,7 @@
 		'sound/items/weapons/flashbang.ogg',
 		'sound/items/weapons/flash.ogg',
 		'sound/items/weapons/whip.ogg',
-		'sound/items/sitcom_laugh/sitcomLaugh1.ogg',
+		'sound/items/sitcom_laugh/SitcomLaugh1.ogg',
 		'sound/items/gavel.ogg',
 		'sound/items/haunted/ghostitemattack.ogg',
 		'sound/items/ceramic_break.ogg',

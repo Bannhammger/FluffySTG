@@ -43,8 +43,7 @@ GLOBAL_LIST_EMPTY(responding_centcom_consoles)
 	. = ..()
 
 /obj/machinery/computer/comntr/proc/call_NTSecs()
-	call_NTIS("agents")
-	return TRUE
+	return call_NTIS("agents")
 
 /obj/machinery/computer/comntr/proc/calling_NTIS(mob/user)
 	message_admins("[ADMIN_LOOKUPFLW(user)] is considering calling the NT Internal Security.")
@@ -60,15 +59,20 @@ GLOBAL_LIST_EMPTY(responding_centcom_consoles)
 	if(!reason_to_call_NTIS)
 		to_chat(user, "You decide not to call Nanotrasen Internal Security.")
 		return
+	if(GLOB.nt_police_responder_info["nt_police_agent"][NT_POLICE_DECLARED] || !COOLDOWN_FINISHED(src, call_police_cooldown))
+		to_chat(user, span_warning("An NTIS call is already in progress."))
+		return
 	GLOB.call_NTIS_msg = reason_to_call_NTIS
 	GLOB.caller_of_NTIS = user.name
-	if(call_NTSecs())
-		log_game("[key_name(user)] has called the Nanotrasen Internal Security for the following reason:\n[GLOB.call_NTIS_msg]")
-		message_admins("[ADMIN_LOOKUPFLW(user)] has called the Nanotrasen Internal Security for the following reason:\n[GLOB.call_NTIS_msg]")
-		deadchat_broadcast(" has called the Nanotrasen Internal Security for the following reason:\n[GLOB.call_NTIS_msg]", span_name("[user.real_name]"), user, message_type = DEADCHAT_ANNOUNCEMENT)
-		to_chat(user, span_notice("Authorization confirmed. Nanotrasen Internal Security call dispatched to the Nanotrasen Internal Security."))
-		COOLDOWN_START(src, call_police_cooldown, CALL_POLICE_COOLDOWN)
-		playsound(src, 'sound/machines/terminal/terminal_prompt_confirm.ogg', 50, FALSE)
+	if(!call_NTSecs())
+		to_chat(user, span_warning("No NTIS team was dispatched."))
+		return
+	log_game("[key_name(user)] has called the Nanotrasen Internal Security for the following reason:\n[GLOB.call_NTIS_msg]")
+	message_admins("[ADMIN_LOOKUPFLW(user)] has called the Nanotrasen Internal Security for the following reason:\n[GLOB.call_NTIS_msg]")
+	deadchat_broadcast(" has called the Nanotrasen Internal Security for the following reason:\n[GLOB.call_NTIS_msg]", span_name("[user.real_name]"), user, message_type = DEADCHAT_ANNOUNCEMENT)
+	to_chat(user, span_notice("Authorization confirmed. Nanotrasen Internal Security call dispatched to the Nanotrasen Internal Security."))
+	COOLDOWN_START(src, call_police_cooldown, CALL_POLICE_COOLDOWN)
+	playsound(src, 'sound/machines/terminal/terminal_prompt_confirm.ogg', 50, FALSE)
 
 /obj/machinery/computer/comntr/proc/authenticated(mob/user)
 	return authenticated
@@ -100,13 +104,13 @@ GLOBAL_LIST_EMPTY(responding_centcom_consoles)
 			set_state(usr, params["state"])
 			playsound(src, /datum/sound_effect/terminal_type, 50, FALSE)
 		if ("callThePolice")
-			if(COOLDOWN_FINISHED(src, call_police_cooldown))
+			if(authenticated(usr) && COOLDOWN_FINISHED(src, call_police_cooldown))
 				calling_NTIS(usr)
 		if ("deleteMessage")
 			if (!authenticated(usr))
 				return
 			var/message_index = text2num(params["message"])
-			if (!message_index)
+			if (!message_index || message_index < 1 || message_index > length(messages))
 				return
 			LAZYREMOVE(messages, LAZYACCESS(messages, message_index))
 		if ("messageAssociates")

@@ -102,8 +102,8 @@ GLOBAL_LIST_EMPTY(cargo_marks)
 		do_teleport(movable_content, moving_turf, no_effects = TRUE)
 		teleported++
 
-	playsound(target_turf, 'sound/effects/magic/Disable_Tech.ogg', 50)
-	playsound(moving_turf, 'sound/effects/magic/Disable_Tech.ogg', 50)
+	playsound(target_turf, 'sound/effects/magic/disable_tech.ogg', 50)
+	playsound(moving_turf, 'sound/effects/magic/disable_tech.ogg', 50)
 	do_sparks(2, FALSE, target_turf)
 	do_sparks(2, FALSE, moving_turf)
 	new /obj/effect/decal/cleanable/ash(target_turf)
