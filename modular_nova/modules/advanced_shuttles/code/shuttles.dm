@@ -35,15 +35,9 @@
 	if(!wait_time) //0 disables autoreturn
 		return
 
-	if(mode != SHUTTLE_IDLE)
-		return
-
-	if(waiting && !timer)
-		SSshuttle.moveShuttle(shuttle_id, ARRIVALS_INTERLINK, TRUE) // times up, we're leaving
+	// Manual departures cancel the pending return. Never reuse a travel timer.
+	if(mode != SHUTTLE_IDLE || getDockedId() != ARRIVALS_STATION)
 		waiting = FALSE
-
-	var/current_dock = getDockedId()
-	if (current_dock != ARRIVALS_STATION)
 		return
 
 	if(check_occupied())
@@ -57,6 +51,12 @@
 			console.say("Lifesigns detected onboard, automatic return aborted.")
 			console.last_cancel_announce = world.time
 
+		return
+
+	// Recheck occupancy even on the tick the countdown expires.
+	if(waiting && !timer)
+		waiting = FALSE
+		SSshuttle.moveShuttle(shuttle_id, ARRIVALS_INTERLINK, TRUE)
 		return
 
 	if(timer || waiting)

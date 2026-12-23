@@ -46,7 +46,7 @@
 #endif
 
 /obj/docking_port/stationary/Destroy(force)
-	if(force)
+	if(force && registered)
 		unregister()
 	return ..()
 

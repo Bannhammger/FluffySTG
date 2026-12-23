@@ -29,12 +29,13 @@
 /obj/item/restraints/legcuffs/gas_placeholder/Destroy(force)
 	. = ..()
 	if(nabber)
-		UnregisterSignal(nabber, list(COMSIG_MOB_REMOVING_CUFFS, COMSIG_ITEM_PRE_UNEQUIP))
+		UnregisterSignal(nabber, COMSIG_MOB_REMOVING_CUFFS)
 		nabber = null
 
-/obj/item/restraints/legcuffs/gas_placeholder/proc/handle_nabber_removing_cuffs()
+/obj/item/restraints/legcuffs/gas_placeholder/proc/handle_nabber_removing_cuffs(datum/source, obj/item/cuffs)
 	SIGNAL_HANDLER
-	return COMSIG_MOB_BLOCK_CUFF_REMOVAL
+	if(cuffs == src)
+		return COMSIG_MOB_BLOCK_CUFF_REMOVAL
 
 /obj/item/restraints/legcuffs/gas_placeholder/proc/handle_nabber_unequip_cuffs(datum/soure, force, atom/newloc, no_move, invdrop, silent)
 	SIGNAL_HANDLER

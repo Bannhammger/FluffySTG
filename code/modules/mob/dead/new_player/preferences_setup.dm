@@ -51,7 +51,7 @@
 	while(quirk_budget > 0)
 		for(var/quirk in available_hardcore_quirks) //Remove from available quirks if its too expensive.
 			var/datum/quirk/quirk_prototype = SSquirks.quirk_prototypes[quirk]
-			if(available_hardcore_quirks[quirk] > quirk_budget || !quirk_prototype.is_species_appropriate(species))
+			if(available_hardcore_quirks[quirk] > quirk_budget || !quirk_prototype.can_select_for_species(species))
 				available_hardcore_quirks -= quirk
 
 		if(!available_hardcore_quirks.len)

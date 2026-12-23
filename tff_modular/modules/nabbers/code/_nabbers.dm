@@ -230,7 +230,7 @@
 	if(isnabber(src))
 		var/obj/item/held = get_active_held_item()
 		var/obj/item/inactive = get_inactive_held_item()
-		if(istype((inactive || held), /obj/item/melee/nabber_blade))
+		if(istype(inactive, /obj/item/melee/nabber_blade) || istype(held, /obj/item/melee/nabber_blade))
 			return FALSE
 	. = ..()
 
@@ -244,7 +244,7 @@
 	return ..()
 
 // ЧС квирков
-/mob/living/carbon/human/add_quirk(datum/quirk/quirktype, client/override_client, add_unique = TRUE, announce = TRUE)
+/proc/is_nabber_quirk_blocked(quirktype)
 	var/static/bad_nabber_quirks = list(
 		// негативные
 		/datum/quirk/oversized,
@@ -338,10 +338,20 @@
 		/datum/quirk/linguist,
 		/datum/quirk/sharpclaws,
 		/datum/quirk/item_quirk/breather/water_breather,
+		/datum/quirk/water_breathing_old,
 		/datum/quirk/no_appendix, // Нет аппендикса
 		/datum/quirk/shapeshifter,
 	)
-	if(isnabber(src) && (quirktype in bad_nabber_quirks))
+	return quirktype in bad_nabber_quirks
+
+/// Apply species restrictions even when a quirk overrides is_species_appropriate.
+/datum/quirk/proc/can_select_for_species(species_type)
+	if(ispath(species_type, /datum/species/nabber) && is_nabber_quirk_blocked(type))
+		return FALSE
+	return is_species_appropriate(species_type)
+
+/mob/living/carbon/human/add_quirk(datum/quirk/quirktype, client/override_client, add_unique = TRUE, announce = TRUE)
+	if(isnabber(src) && is_nabber_quirk_blocked(quirktype))
 		return FALSE
 	return ..()
 

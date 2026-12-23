@@ -710,6 +710,10 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/status_display/evac, 32)
 		update_appearance()
 		return PROCESS_KILL
 
+	// Displays can power up before the roundstart shuttles are registered.
+	// Keep processing until lookup is meaningful instead of permanently stopping.
+	if(!SSshuttle.initialized)
+		return
 	return display_shuttle_status(SSshuttle.getShuttle(shuttle_id))
 
 /obj/machinery/status_display/shuttle/vv_edit_var(var_name, var_value)

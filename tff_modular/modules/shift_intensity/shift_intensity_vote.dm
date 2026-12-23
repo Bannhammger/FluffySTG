@@ -29,9 +29,9 @@
 		SSticker.SetTimeLeft(90 SECONDS)
 
 /datum/vote/shift_intensity/create_vote(mob/vote_creator)
-	if(SSshift_intensity.enable_hell_shift)
-		default_choices += ROUND_TOTALLY_HELL_SHIFT_STRING
-	return ..()
+	. = ..()
+	if(. && SSshift_intensity.enable_hell_shift)
+		choices[ROUND_TOTALLY_HELL_SHIFT_STRING] = 0
 
 /datum/vote/shift_intensity/tiebreaker(list/winners)
 	// Если никто не проголосовал - смена будет *обычная*

@@ -21,24 +21,18 @@
 	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
 	if(bindedsoul)
 		bindedsoul.bindedsoul = null
+		bindedsoul.drama()
 		bindedsoul = null
 
 /// Signal handler for [COMSIG_MOVABLE_MOVED]. Used to check when we are in proximitty with our soulmate to change our [icon_state] accordingly
 /obj/item/toy/plush/tff/soulmates/proc/check_the_mate()
 	SIGNAL_HANDLER
-	var/obj/item/toy/plush/tff/soulmates/that_missing_one = locate() in range(1, src)
-	if(istype(that_missing_one, missing_one))
-		if(that_missing_one == bindedsoul && that_missing_one.bindedsoul == src)
-			src.happy()
-			that_missing_one.happy()
-		else
-			src.drama()
-			if(bindedsoul)
-				bindedsoul.drama()
+	if(bindedsoul && bindedsoul.bindedsoul == src && (bindedsoul in range(1, src)))
+		happy()
+		bindedsoul.happy()
 	else
-		src.drama()
-		if(bindedsoul)
-			bindedsoul.drama()
+		drama()
+		bindedsoul?.drama()
 
 /obj/item/toy/plush/tff/soulmates/love(obj/item/toy/plush/tff/soulmates/kisser, mob/living/user)
 	if(istype(kisser, missing_one))
