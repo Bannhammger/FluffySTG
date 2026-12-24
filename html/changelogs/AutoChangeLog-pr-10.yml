@@ -1,0 +1,4 @@
+author: "Copilot"
+delete-after: True
+changes:
+  - bugfix: "Anomaly-locked MOD modules with unremovable cores can no longer have those cores removed with a screwdriver."

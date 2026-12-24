@@ -18,6 +18,18 @@
 	if (!isnull(spacer_quirk))
 		spacer_quirk.update_effects(mod.wearer)
 
+/datum/component/anomaly_locked_module/on_screwdriver_act(obj/item/mod/module/source, mob/living/user, obj/item/tool)
+	SIGNAL_HANDLER
+	if(!core)
+		source.balloon_alert(user, "no core!")
+		return ITEM_INTERACT_FAILURE
+	if(!core_removable)
+		source.balloon_alert(user, "cannot remove core!")
+		return ITEM_INTERACT_FAILURE
+
+	INVOKE_ASYNC(src, PROC_REF(try_remove_core), source, user, tool)
+	return ITEM_INTERACT_SUCCESS
+
 /obj/item/mod/module/anomaly_locked/kinesis/commercial
 	name = "MOD kinesis module (commercial variant)"
 	desc = "A modular plug-in to the forearm, this widely distributed model refines kinesis technology \
