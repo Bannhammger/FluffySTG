@@ -67,7 +67,7 @@
 
 // Random lists
 /obj/structure/trash_pile/proc/produce_alpha_item()
-	var/lootspawn = pick_weight(GLOB.maintenance_loot)
+	var/lootspawn = pick_trash_loot() // TFF EDIT - rare crafting manual
 	while(islist(lootspawn))
 		lootspawn = pick_weight(lootspawn)
 	var/obj/item/hidden_item = new lootspawn(get_turf(src))
