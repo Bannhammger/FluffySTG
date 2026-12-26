@@ -34,6 +34,7 @@ type UplinkItem = {
   population_minimum: number;
   cost_override_string: string;
   lock_other_purchases: BooleanLike;
+  randomized_price?: BooleanLike;
   ref?: string;
 };
 
@@ -163,7 +164,14 @@ export class Uplink extends Component<any, UplinkState> {
       shop_locked,
     } = data;
     const { allItems, allCategories, currentTab } = this.state as UplinkState;
-    const itemsToAdd = [...allItems];
+    const randomizedItemIds = new Set(
+      extra_purchasable
+        .filter((item) => item.randomized_price)
+        .map((item) => item.id),
+    );
+    const itemsToAdd = allItems.filter(
+      (item) => !randomizedItemIds.has(item.id),
+    );
     const items: ItemExtraData[] = [];
     itemsToAdd.push(...extra_purchasable);
     for (let i = 0; i < extra_purchasable.length; i++) {

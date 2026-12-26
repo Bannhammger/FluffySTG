@@ -68,7 +68,8 @@
 		uplink_handler.replace_objectives = CALLBACK(src, PROC_REF(submit_player_objective))
 
 		var/list/uplink_items = list()
-		for(var/datum/uplink_item/item as anything in SStraitor.uplink_items)
+		var/list/randomized_inventory = uplink_handler.add_randomized_traitor_inventory()
+		for(var/datum/uplink_item/item as anything in randomized_inventory)
 			if(item.item && !item.cant_discount && (item.purchasable_from & uplink_handler.uplink_flag) && item.cost >= TRAITOR_DISCOUNT_MIN_PRICE)
 				if(!length(item.restricted_roles) && !length(item.restricted_species))
 					uplink_items += item

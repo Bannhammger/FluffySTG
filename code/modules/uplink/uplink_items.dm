@@ -14,6 +14,8 @@
 		var/datum/uplink_item/taken_item = pick(per_category[item_category])
 		per_category -= item_category
 		var/datum/uplink_item/uplink_item = new taken_item.type()
+		uplink_item.cost = taken_item.cost
+		var/base_cost = isnull(taken_item.randomized_price_base_cost) ? taken_item.cost : taken_item.randomized_price_base_cost
 		var/discount = uplink_item.get_discount()
 		var/static/list/disclaimer = list(
 			"Void where prohibited.",
@@ -43,10 +45,17 @@
 		if(uplink_item.cost >= 20) //Tough love for nuke ops
 			discount *= 0.5
 		uplink_item.stock_key = WEAKREF(uplink_item)
+		var/price_before_discount = uplink_item.cost
+		uplink_item.cost = uplink_item.get_discount_sale_cost(category, discount, base_cost)
 		uplink_item.category = category
-		uplink_item.cost = max(round(uplink_item.cost * (1 - discount)),1)
-		uplink_item.name += " ([round(((initial(uplink_item.cost)-uplink_item.cost)/initial(uplink_item.cost))*100)]% off!)"
-		uplink_item.desc += " Normally costs [initial(uplink_item.cost)] TC. All sales final. [pick(disclaimer)]"
+		if(price_before_discount != base_cost && uplink_item.cost == price_before_discount)
+			uplink_item.name += " (Randomized price)"
+		else
+			uplink_item.name += " ([round(((price_before_discount-uplink_item.cost)/price_before_discount)*100)]% off!)"
+		uplink_item.desc += " Normally costs [price_before_discount] TC."
+		if(price_before_discount != base_cost)
+			uplink_item.desc += " Base price: [base_cost] TC."
+		uplink_item.desc += " All sales final. [pick(disclaimer)]"
 		uplink_item.item = taken_item.item
 		uplink_item.discounted = TRUE
 
